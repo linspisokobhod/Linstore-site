@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>LinStore</title>
+    <style>
+        /* ===== ВЕСЬ CSS ВСТРОЕН ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #ffffff; font-family: 'Droid Sans', Arial, sans-serif; color: #222; }
+
+        .header {
+            background: #FF9800;
+            background: -webkit-gradient(linear, left top, left bottom, from(#FFB74D), to(#E65100));
+            background: linear-gradient(to bottom, #FFB74D, #E65100);
+            padding: 8px 12px;
+            border-bottom: 3px solid #BF360C;
+            overflow: hidden;
+        }
+        .header-left { float: left; }
+        .header-left h1 { color: #fff; font-size: 24px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.3); margin: 0; line-height: 40px; }
+        .header-right {
+            float: right;
+            display: table;
+            width: 60%;
+            margin-top: 4px;
+        }
+        .header-right .search-box {
+            display: table-cell;
+            width: 100%;
+            background: #fff;
+            border-radius: 4px;
+            padding: 2px 6px;
+            border: 1px solid #BF360C;
+            vertical-align: middle;
+        }
+        .header-right .search-box input {
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            padding: 4px 2px;
+            width: 100%;
+            outline: none;
+            color: #222;
+        }
+        .header-right .search-box input::-webkit-input-placeholder { color: #999; }
+        .header-right .search-box input::placeholder { color: #999; }
+        .search-icon { color: #666; font-size: 16px; margin-right: 2px; }
+
+        .tabs {
+            background: #fff;
+            border-bottom: 2px solid #FF9800;
+            overflow: hidden;
+            padding-left: 12px;
+        }
+        .tabs a {
+            float: left;
+            display: block;
+            padding: 10px 18px 8px 18px;
+            color: #444;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+        }
+        .tabs a.active { color: #E65100; border-bottom-color: #FF9800; }
+        .tabs a:active { background: #fff3e0; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 10px;
+            overflow: hidden;
+        }
+        .left-col {
+            float: left;
+            width: 30%;
+            padding-right: 12px;
+        }
+        .right-col {
+            float: left;
+            width: 70%;
+        }
+        .right-col-full {
+            float: left;
+            width: 100%;
+            padding: 0;
+        }
+
+        .category-block {
+            background: #ffffff;
+            border: 1px solid #FFB74D;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 10px;
+            -webkit-box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .category-block h2 {
+            font-size: 16px;
+            color: #E65100;
+            border-bottom: 1px solid #FFB74D;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .category-block h2 small {
+            font-weight: normal;
+            font-size: 13px;
+            color: #777;
+            text-transform: none;
+            float: right;
+            line-height: 24px;
+        }
+        .category-grid { display: flex; flex-wrap: wrap; gap: 4px 0; }
+        .category-item {
+            width: 33.33%;
+            text-align: center;
+            padding: 6px 0;
+            font-size: 12px;
+            color: #444;
+        }
+        .category-item .cat-icon {
+            display: block;
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 4px;
+            border-radius: 10px;
+            background: #FF9800;
+            line-height: 48px;
+            font-size: 24px;
+            color: #fff;
+            font-weight: bold;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+        .category-item .cat-icon:hover { background: #F57C00; }
+        .category-item span { display: block; font-size: 11px; line-height: 1.2; }
+
+        .category-pagination {
+            text-align: center;
+            padding: 6px 0 4px 0;
+            font-size: 14px;
+            border-top: 1px solid #ffe0b2;
+            margin-top: 6px;
+        }
+        .category-pagination a {
+            color: #E65100;
+            text-decoration: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            background: #fff3e0;
+            margin: 0 4px;
+            cursor: pointer;
+        }
+        .category-pagination a:hover {
+            background: #FF9800;
+            color: #fff;
+        }
+        .category-pagination .current {
+            font-weight: bold;
+            background: #FF9800;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 4px;
+        }
+
+        .popular-block {
+            background: #ffffff;
+            border: 1px solid #FFB74D;
+            border-radius: 6px;
+            padding: 10px;
+            -webkit-box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .popular-block h2 {
+            font-size: 16px;
+            color: #E65100;
+            border-bottom: 1px solid #FFB74D;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+        .app-item {
+            overflow: hidden;
+            padding: 8px 0;
+            border-bottom: 1px solid #fff3e0;
+            cursor: pointer;
+        }
+        .app-item:last-child { border-bottom: none; }
+
+        .app-icon {
+            float: left;
+            width: 48px;
+            height: 48px;
+            margin-right: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #e8f5e9;
+            flex-shrink: 0;
+        }
+        .app-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .app-icon .fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .app-info { overflow: hidden; }
+        .app-name { font-size: 15px; font-weight: bold; color: #222; }
+        .app-dev { font-size: 12px; color: #666; }
+        .app-min-android { font-size: 11px; color: #888; margin-top: 2px; }
+
+        .app-install {
+            float: right;
+            background: #FF9800;
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 4px 14px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #E65100;
+            -webkit-box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            margin-top: 2px;
+            text-decoration: none;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .app-install:active {
+            background: #F57C00;
+            border-bottom-width: 1px;
+            margin-top: 3px;
+        }
+
+        .no-apps { color: #999; text-align: center; padding: 20px 0; font-size: 14px; }
+        .loading { color: #999; text-align: center; padding: 20px 0; font-size: 16px; }
+        .error { color: #c62828; text-align: center; padding: 20px 0; font-size: 16px; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: stretch;
+            overflow-y: auto;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: #ffffff;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            margin: 0;
+            padding: 20px;
+            border-radius: 0;
+            position: relative;
+            overflow-y: auto;
+            box-shadow: none;
+        }
+        .modal-close {
+            position: fixed;
+            top: 10px;
+            right: 16px;
+            font-size: 36px;
+            cursor: pointer;
+            color: #888;
+            background: none;
+            border: none;
+            line-height: 1;
+            z-index: 10000;
+        }
+        .modal-close:hover { color: #222; }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .modal-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #e8f5e9;
+        }
+        .modal-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .modal-icon .fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .modal-title-group { flex: 1; }
+        .modal-title-group h2 { margin: 0; font-size: 22px; color: #222; }
+        .modal-title-group .dev { font-size: 14px; color: #666; }
+
+        .modal-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            background: #f5f5f5;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin: 8px 0 12px 0;
+            font-size: 14px;
+        }
+        .modal-meta span { display: inline-flex; align-items: center; gap: 4px; }
+        .modal-meta .free { color: #4CAF50; font-weight: bold; }
+        .modal-meta .paid { color: #c62828; font-weight: bold; }
+        .modal-meta .checked { color: #4CAF50; }
+        .modal-meta .unchecked { color: #c62828; }
+
+        .modal-description {
+            background: #fafafa;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 8px 0 12px 0;
+            border-left: 4px solid #FF9800;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .modal-versions { margin-top: 12px; }
+        .modal-versions h4 {
+            font-size: 16px;
+            color: #E65100;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #ffe0b2;
+            padding-bottom: 4px;
+        }
+        .version-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .version-item:last-child { border-bottom: none; }
+        .version-item .ver-info { display: flex; flex-direction: column; }
+        .version-item .ver-info .android-ver { font-weight: bold; font-size: 14px; }
+        .version-item .ver-info .ver-name { font-size: 12px; color: #666; }
+        .version-item .ver-download {
+            background: #FF9800;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 14px;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            border-bottom: 2px solid #E65100;
+        }
+        .version-item .ver-download:active {
+            border-bottom-width: 1px;
+            margin-top: 1px;
+            background: #F57C00;
+        }
+
+        .modal-images { margin: 8px 0 12px 0; }
+        .modal-images h4 { font-size: 15px; color: #E65100; margin-bottom: 6px; }
+        .image-gallery {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 8px;
+            padding: 4px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+        .image-gallery a {
+            display: block;
+            flex: 0 0 auto;
+            width: 120px;
+            height: 200px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+        .image-gallery img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .image-gallery a:hover { border-color: #FF9800; }
+
+        @media (max-width: 700px) {
+            .left-col, .right-col { float: none; width: 100%; padding-right: 0; }
+            .category-item { width: 25%; }
+            .header-right { width: 70%; }
+            .right-col-full { float: none; width: 100%; }
+        }
+        @media (max-width: 500px) {
+            .category-item { width: 33.33%; }
+            .header h1 { font-size: 20px; line-height: 36px; }
+            .header-right { width: 65%; }
+            .header-right .search-box input { font-size: 12px; }
+            .tabs a { font-size: 13px; padding: 8px 12px; }
+            .app-icon { width: 40px; height: 40px; }
+            .image-gallery a { width: 80px; height: 140px; }
+        }
+        @media (max-width: 380px) {
+            .header-right { width: 60%; }
+            .header-left h1 { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-left">
+        <h1>LinStore</h1>
+    </div>
+    <div class="header-right">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Поиск" onkeyup="handleSearch(event)">
+        </div>
+    </div>
+</div>
+
+<div class="tabs">
+    <a href="#" data-tab="all" class="active" onclick="switchTab('all'); return false;">Все приложения</a>
+    <a href="#" data-tab="apps" onclick="switchTab('apps'); return false;">Приложения</a>
+    <a href="#" data-tab="games" onclick="switchTab('games'); return false;">Игры</a>
+</div>
+
+<div class="container">
+    <div class="left-col" id="categoryColumn">
+        <div class="category-block">
+            <h2>apps <small>Browse category</small></h2>
+            <div class="category-grid" id="categoryGrid"></div>
+            <div class="category-pagination" id="categoryPagination"></div>
+        </div>
+    </div>
+    <div class="right-col" id="appListColumn">
+        <div class="popular-block">
+            <h2 id="listTitle">Все приложения</h2>
+            <div id="appList"><div class="loading">Загрузка...</div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    //  ЗЕРКАЛА ДЛЯ ЗАГРУЗКИ apps.json (список)
+    // ============================================================
+
+    const JSON_URLS = [
+        'https://api.linstore.apruxdomain.shop/apps.json',
+        'https://api.linstore.apruxdomain.store/apps.json',
+        'https://linstore.ct.ws/apps.json',
+        'https://raw.githubusercontent.com/linspisokobhod/linstore-api/main/apps.json',
+        'https://raw.githubusercontent.com/linspisokobhod/linstore-api2/main/apps.json',
+        'https://translate.yandex.ru/translate?url=https://api.linstore.apruxdomain.shop/apps.json&lang=en-ru',
+        'https://translate.yandex.ru/translate?url=https://api.linstore.apruxdomain.store/apps.json&lang=en-ru'
+    ];
+
+    // ============================================================
+    //  КАТЕГОРИИ (31 штука)
+    // ============================================================
+
+    const CATEGORIES = [
+        'Автомобили и транспорт','Красота','Бизнес','Комиксы','Связь',
+        'Образование','Развлечения','События','Финансы','Здоровье и фитнес',
+        'Искусство и дизайн','Инструменты','Книги и справочники','Медицина',
+        'Музыка и аудио','Новости и журналы','Покупки','Персонализация',
+        'Погода','Работа / Производительность','Стиль жизни','Социальные',
+        'Спорт','Транспорт и навигация','Фотография','Еда и напитки',
+        'Дом и уют','Родительство','Туризм','Видеопроигрыватели','Игры'
+    ];
+
+    const EMOJIS = {
+        'Автомобили и транспорт': '🚗','Красота': '💄','Бизнес': '💼','Комиксы': '💬',
+        'Связь': '📞','Образование': '📚','Развлечения': '🎭','События': '🎉',
+        'Финансы': '💰','Здоровье и фитнес': '🏋️','Искусство и дизайн': '🎨',
+        'Инструменты': '🔧','Книги и справочники': '📖','Медицина': '💊',
+        'Музыка и аудио': '🎵','Новости и журналы': '📰','Покупки': '🛍️',
+        'Персонализация': '🎯','Погода': '🌤️','Работа / Производительность': '📊',
+        'Стиль жизни': '🌟','Социальные': '👥','Спорт': '⚽',
+        'Транспорт и навигация': '🗺️','Фотография': '📸','Еда и напитки': '🍔',
+        'Дом и уют': '🏠','Родительство': '👶','Туризм': '✈️',
+        'Видеопроигрыватели': '🎬','Игры': '🎮'
+    };
+
+    // ============================================================
+    //  ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+    // ============================================================
+
+    let allApps = [];
+    let filteredApps = [];
+    let currentTab = 'all';
+    let selectedCategory = '';
+    let categoryPage = 1;
+    const PER_PAGE_CAT = 9;
+
+    // ============================================================
+    //  ЗАГРУЗКА С ПЕРЕБОРОМ ЗЕРКАЛ
+    // ============================================================
+
+    function loadAppsFromMirrors() {
+        const appList = document.getElementById('appList');
+        appList.innerHTML = '<div class="loading">Загрузка...</div>';
+        let currentIndex = 0;
+
+        function tryNext() {
+            if (currentIndex >= JSON_URLS.length) {
+                appList.innerHTML = '<div class="error">⚠️ Не удалось загрузить данные ни с одного источника</div>';
+                return;
+            }
+            const url = JSON_URLS[currentIndex];
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', url, true);
+            xhr.timeout = 8000;
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        try {
+                            const data = JSON.parse(xhr.responseText);
+                            if (Array.isArray(data) && data.length > 0) {
+                                allApps = data;
+                                allApps.forEach((app, i) => { if (!app.id) app.id = i + 1; });
+                                applyFilters();
+                                return;
+                            }
+                        } catch(e) {}
+                    }
+                    currentIndex++;
+                    tryNext();
+                }
+            };
+            xhr.send();
+        }
+        tryNext();
+    }
+
+    // ============================================================
+    //  ФИЛЬТРЫ
+    // ============================================================
+
+    function applyFilters() {
+        let temp = allApps;
+        if (currentTab === 'apps') {
+            temp = temp.filter(app => app.category && app.category !== 'Игры');
+        } else if (currentTab === 'games') {
+            temp = temp.filter(app => app.category && app.category === 'Игры');
+        }
+        if (selectedCategory && currentTab !== 'games') {
+            temp = temp.filter(app => app.category && app.category === selectedCategory);
+        }
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        if (query) {
+            temp = temp.filter(app => {
+                return (app.name && app.name.toLowerCase().includes(query)) ||
+                       (app.dev && app.dev.toLowerCase().includes(query));
+            });
+        }
+        filteredApps = temp;
+        renderApps();
+        renderCategories();
+    }
+
+    // ============================================================
+    //  РЕНДЕР ПРИЛОЖЕНИЙ
+    // ============================================================
+
+    function renderApps() {
+        const container = document.getElementById('appList');
+        const title = document.getElementById('listTitle');
+        if (currentTab === 'all') title.textContent = 'Все приложения';
+        else if (currentTab === 'apps') title.textContent = 'Приложения';
+        else if (currentTab === 'games') title.textContent = 'Игры';
+
+        if (!filteredApps || filteredApps.length === 0) {
+            container.innerHTML = '<div class="no-apps">Нет приложений</div>';
+            return;
+        }
+        let html = '';
+        filteredApps.forEach((app) => {
+            const id = app.id || '';
+            html += `<div class="app-item" onclick="openAppDetailById(${id})">`;
+            if (app.icon_img) {
+                html += `<div class="app-icon"><img src="${escapeHtml(app.icon_img)}" alt="${escapeHtml(app.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="fallback" style="display:none;">${escapeHtml(app.name.charAt(0))}</div></div>`;
+            } else {
+                const bgColor = app.icon_color || '#4CAF50';
+                html += `<div class="app-icon"><div class="fallback" style="display:flex;background:${bgColor};color:#fff;">${escapeHtml(app.icon || app.name.charAt(0))}</div></div>`;
+            }
+            html += `<div class="app-info"><div class="app-name">${escapeHtml(app.name)}</div><div class="app-dev">${escapeHtml(app.dev)}</div>`;
+            if (app.Android_version_min) {
+                html += `<div class="app-min-android">Требуется: Android ${escapeHtml(app.Android_version_min)}</div>`;
+            }
+            html += `</div><a href="${escapeHtml(app.apk_url)}" class="app-install" download onclick="event.stopPropagation();">Установить</a>`;
+            html += `</div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    // ============================================================
+    //  КАТЕГОРИИ (с пагинацией)
+    // ============================================================
+
+    function renderCategories() {
+        const grid = document.getElementById('categoryGrid');
+        const pag = document.getElementById('categoryPagination');
+        const col = document.getElementById('categoryColumn');
+        const listCol = document.getElementById('appListColumn');
+        if (currentTab === 'games') {
+            col.style.display = 'none';
+            listCol.className = 'right-col-full';
+            return;
+        } else {
+            col.style.display = 'block';
+            listCol.className = 'right-col';
+        }
+
+        let displayCategories = CATEGORIES;
+        if (currentTab === 'apps') {
+            displayCategories = CATEGORIES.filter(c => c !== 'Игры');
+        }
+
+        const total = displayCategories.length;
+        const totalPages = Math.ceil(total / PER_PAGE_CAT);
+        if (categoryPage > totalPages) categoryPage = totalPages;
+        if (categoryPage < 1) categoryPage = 1;
+        const start = (categoryPage - 1) * PER_PAGE_CAT;
+        const paged = displayCategories.slice(start, start + PER_PAGE_CAT);
+
+        let html = '';
+        paged.forEach(cat => {
+            const emoji = EMOJIS[cat] || '📁';
+            const active = (selectedCategory === cat) ? ' style="background:#E65100;"' : '';
+            html += `<div class="category-item">
+                <a href="javascript:selectCategory('${cat}')" class="cat-icon" style="display:block;text-decoration:none;color:#fff;background:#FF9800;border-radius:10px;padding:12px 0;margin:0 auto;width:48px;height:48px;line-height:48px;font-size:24px;font-weight:bold;${active}" title="${escapeHtml(cat)}">${emoji}</a>
+                <span>${escapeHtml(cat)}</span>
+            </div>`;
+        });
+        grid.innerHTML = html;
+
+        if (totalPages > 1) {
+            let pagHtml = '';
+            if (categoryPage > 1) {
+                pagHtml += `<a href="javascript:changeCatPage(${categoryPage - 1})">←</a>`;
+            } else {
+                pagHtml += `<span style="color:#ccc;">←</span>`;
+            }
+            pagHtml += `<span class="current">${categoryPage} / ${totalPages}</span>`;
+            if (categoryPage < totalPages) {
+                pagHtml += `<a href="javascript:changeCatPage(${categoryPage + 1})">→</a>`;
+            } else {
+                pagHtml += `<span style="color:#ccc;">→</span>`;
+            }
+            pag.innerHTML = pagHtml;
+        } else {
+            pag.innerHTML = '';
+        }
+    }
+
+    // ============================================================
+    //  УПРАВЛЕНИЕ
+    // ============================================================
+
+    function switchTab(tab) {
+        currentTab = tab;
+        selectedCategory = '';
+        categoryPage = 1;
+        document.querySelectorAll('.tabs a').forEach(el => {
+            el.classList.toggle('active', el.dataset.tab === tab);
+        });
+        applyFilters();
+    }
+
+    function selectCategory(cat) {
+        if (currentTab === 'games') return;
+        selectedCategory = (selectedCategory === cat) ? '' : cat;
+        categoryPage = 1;
+        applyFilters();
+    }
+
+    function changeCatPage(page) {
+        categoryPage = page;
+        applyFilters();
+    }
+
+    function handleSearch(e) {
+        clearTimeout(window.searchTimer);
+        window.searchTimer = setTimeout(applyFilters, 300);
+    }
+
+    // ============================================================
+    //  МОДАЛЬНОЕ ОКНО
+    // ============================================================
+
+    function openAppDetailById(id) {
+        const app = allApps.find(a => a.id == id);
+        if (!app) { alert('Приложение не найдено'); return; }
+        openAppDetail(app);
+    }
+
+    function openAppDetail(app) {
+        if (!app) return;
+        let overlay = document.getElementById('modalOverlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'modalOverlay';
+            overlay.className = 'modal-overlay';
+            overlay.innerHTML = '<div class="modal-content" id="modalContent"><button class="modal-close" onclick="closeModal();">&times;</button><div id="modalBody"></div></div>';
+            document.body.appendChild(overlay);
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) closeModal();
+            });
+        }
+        const body = document.getElementById('modalBody');
+        let iconHtml = '';
+        if (app.icon_img) {
+            iconHtml = `<img src="${escapeHtml(app.icon_img)}" alt="${escapeHtml(app.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` +
+                       `<div class="fallback" style="display:none;">${escapeHtml(app.name.charAt(0))}</div>`;
+        } else {
+            const bgColor = app.icon_color || '#4CAF50';
+            iconHtml = `<div class="fallback" style="display:flex;background:${bgColor};color:#fff;">${escapeHtml(app.icon || app.name.charAt(0))}</div>`;
+        }
+        const freeStatus = (app.is_free !== undefined) ? (app.is_free ? '<span class="free">Бесплатное</span>' : '<span class="paid">ВЗЛОМ</span>') : '<span class="free">Бесплатное</span>';
+        const antivirusStatus = (app.antivirus_checked !== undefined) ? (app.antivirus_checked ? '<span class="checked">✅ Проверено</span>' : '<span class="unchecked">❌ Не проверено</span>') : '<span class="checked">✅ Проверено</span>';
+        let imagesHtml = '';
+        if (app.images && app.images.length > 0) {
+            imagesHtml = '<div class="modal-images"><h4>Скриншоты</h4><div class="image-gallery">';
+            app.images.forEach(img => {
+                imagesHtml += `<a href="${escapeHtml(img)}" target="_blank"><img src="${escapeHtml(img)}" alt="Скриншот" loading="lazy" onerror="this.style.display='none'"></a>`;
+            });
+            imagesHtml += '</div></div>';
+        }
+        let versionsHtml = '';
+        if (app.versions && app.versions.length > 0) {
+            versionsHtml = '<div class="modal-versions"><h4>Версии для разных Android</h4>';
+            app.versions.forEach(ver => {
+                versionsHtml += `<div class="version-item">`;
+                versionsHtml += `<div class="ver-info"><span class="android-ver">Android ${escapeHtml(ver.android_version)}</span>`;
+                if (ver.version_name) versionsHtml += `<span class="ver-name">Версия ${escapeHtml(ver.version_name)}</span>`;
+                versionsHtml += `</div>`;
+                versionsHtml += `<a href="${escapeHtml(ver.apk_url)}" class="ver-download" download>Скачать</a>`;
+                versionsHtml += `</div>`;
+            });
+            versionsHtml += '</div>';
+        } else {
+            versionsHtml = `<div class="modal-versions"><h4>Скачать</h4><div class="version-item"><span>Основная версия</span><a href="${escapeHtml(app.apk_url)}" class="ver-download" download>Скачать</a></div></div>`;
+        }
+        const description = app.description ? escapeHtml(app.description) : 'Описание отсутствует.';
+
+        body.innerHTML = `
+            <div class="modal-header">
+                <div class="modal-icon">${iconHtml}</div>
+                <div class="modal-title-group">
+                    <h2>${escapeHtml(app.name)}</h2>
+                    <div class="dev">${escapeHtml(app.dev)}</div>
+                </div>
+            </div>
+            <div class="modal-meta">
+                <span>📱 Мин. Android: ${app.Android_version_min ? escapeHtml(app.Android_version_min) : '—'}</span>
+                <span>${antivirusStatus}</span>
+                <span>${freeStatus}</span>
+            </div>
+            ${imagesHtml}
+            <div class="modal-description">${description}</div>
+            <div id="versions-section">${versionsHtml}</div>
+        `;
+
+        if (app.id) {
+            const newUrl = window.location.pathname + '?id=' + app.id;
+            if (window.history && window.history.pushState) {
+                window.history.pushState({}, '', newUrl);
+            }
+        }
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        const overlay = document.getElementById('modalOverlay');
+        if (overlay) {
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+            if (window.history && window.history.pushState) {
+                window.history.pushState({}, '', window.location.pathname);
+            }
+        }
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.appendChild(document.createTextNode(text));
+        return div.innerHTML;
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeModal();
+    });
+
+    // ============================================================
+    //  ЗАПУСК
+    // ============================================================
+
+    window.addEventListener('load', function() {
+        loadAppsFromMirrors();
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+        if (id) {
+            setTimeout(() => {
+                const app = allApps.find(a => a.id == id);
+                if (app) openAppDetail(app);
+            }, 500);
+        }
+    });
+</script>
+</body>
+</html>
